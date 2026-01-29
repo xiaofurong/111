@@ -1,0 +1,10 @@
+git@github.com:xiaofurong/yecao-zyss.git
+
+# 关联远程仓库
+git branch -M main
+git remote add origin git@github.com:xiaofurong/git@github.com:xiaofurong/yecao-zyss.git
+
+# 推送
+git push -u origin main
+
+go run launcher/gui/main.go

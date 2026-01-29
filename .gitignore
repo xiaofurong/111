@@ -1,0 +1,23 @@
+# 忽略编译产生的文件
+*.exe
+*.dll
+*.so
+*.dylib
+
+# 忽略数据库文件 (非常重要！保护你的 resources.db)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# 忽略临时文件和日志
+*.log
+tmp/
+temp/
+
+# 忽略 IDE 配置文件 (可选，看你用什么编辑器)
+.vscode/
+.idea/
+
+# 忽略 Go 的依赖缓存 (通常不需要上传 vendor 除非你特意用)
+vendor/
