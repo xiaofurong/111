@@ -271,12 +271,13 @@ func (q *CheckUI) CheckFile() {
 
 			index := i
 			q.tableDataWrapper.Mutex.RLock()
-			status := q.tableDataWrapper.Data[index][2]
+			// status := q.tableDataWrapper.Data[index][2] // 不再读取状态来判断是否跳过
 			urlStr := q.tableDataWrapper.Data[index][1]
 			q.tableDataWrapper.Mutex.RUnlock()
 
-			// 如果已经是 "有效" 或 "失效"，跳过
-			if status == utils.ValidTxt || status == utils.InvalidTxt { continue }
+			// === 修改点：删除了跳过逻辑 ===
+			// 原来的代码：if status == utils.ValidTxt || status == utils.InvalidTxt { continue }
+			// 现在：强制重新检测所有链接，这样才能把错误的 "1" 修正为 "0"
 
 			trafficLight <- struct{}{}
 
@@ -299,15 +300,16 @@ func (q *CheckUI) CheckFile() {
 						} else { break }
 					}
 
-					// 数据库写入
+					// 数据库写入逻辑 (死链=0, 有效=1)
 					if q.isDBMode {
 						statusText := "未知"
-						isValid := false // 默认 0
+						isValid := false // 默认 0 (IsValie=0)
 
 						if res.Error == utils.Valid { 
 							statusText = utils.ValidTxt
-							isValid = true // 设为 1
+							isValid = true // 如果检测成功，标记为 1 (IsValid=1)
 						}
+						// 如果 res.Error == utils.Invalid, isValid 保持 false (即 0)
 						if res.Error == utils.Invalid { statusText = utils.InvalidTxt }
 						if res.Error == utils.Malformed { statusText = utils.MalformedTxt }
 						if res.Error == utils.Timeout { statusText = utils.TimeoutTxt }
@@ -321,7 +323,7 @@ func (q *CheckUI) CheckFile() {
 							CheckStatus:  statusText,
 							CheckElapsed: res.Data.Elapsed,
 							CheckInfo:    info,
-							IsValid:      isValid, // 这里传递 true/false，GORM 会存为 1/0
+							IsValid:      isValid, // 【核心】：死链会写入 0 (false)，有效会写入 1 (true)
 						}:
 						case <-time.After(5 * time.Second):
 						}
